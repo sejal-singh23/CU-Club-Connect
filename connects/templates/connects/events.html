@@ -1,0 +1,45 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Explore Events - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Explore Events</h1>
+        <p>Stay updated on upcoming activities across campus clubs.</p>
+    </div>
+    <div class="filters">
+        <input type="text" id="event-search" class="input" placeholder="Search events...">
+        <select id="club-filter" class="select">
+            <option value="all">All Clubs</option>
+            {% for club in clubs %}
+            <option value="{{ club.name|lower }}">{{ club.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</section>
+
+<div id="events-grid" class="card-grid">
+    {% for event in events %}
+    <article class="card event-card"
+             data-title="{{ event.title|lower }}"
+             data-club="{{ event.club.name|lower }}"
+             data-desc="{{ event.description|lower }}">
+        <div class="card-top">
+            <span class="badge">{{ event.club.name }}</span>
+            <span class="date-pill">{{ event.date|date:"M d, Y" }}</span>
+        </div>
+        <h2 class="card-title">{{ event.title }}</h2>
+        <p class="card-desc">{{ event.description }}</p>
+        <div class="card-meta">
+            <div><strong>Time:</strong> {{ event.time|time:"g:i A" }}</div>
+            <div><strong>Venue:</strong> {{ event.venue }}</div>
+        </div>
+    </article>
+    {% empty %}
+    <p class="empty-msg">No upcoming events right now.</p>
+    {% endfor %}
+</div>
+
+<p id="events-empty" class="empty-msg hidden">No events match your search.</p>
+{% endblock %}

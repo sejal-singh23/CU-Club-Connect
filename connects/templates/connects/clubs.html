@@ -1,0 +1,62 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Explore Clubs - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Explore Clubs</h1>
+        <p>Browse campus clubs and send a request to join.</p>
+    </div>
+    <div class="filters">
+        <input type="text" id="club-search" class="input" placeholder="Search clubs...">
+        <select id="category-filter" class="select">
+            <option value="all">All Categories</option>
+            {% for category in categories %}
+            <option value="{{ category|lower }}">{{ category }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</section>
+
+<div id="clubs-grid" class="card-grid">
+    {% for item in club_items %}
+    <article class="card club-card"
+             data-name="{{ item.club.name|lower }}"
+             data-category="{{ item.club.category|lower }}"
+             data-desc="{{ item.club.description|lower }}">
+        <div class="card-top">
+            <span class="badge">{{ item.club.category }}</span>
+        </div>
+        <h2 class="card-title">{{ item.club.name }}</h2>
+        <p class="card-desc">{{ item.club.description }}</p>
+        <div class="card-meta">
+            <div><strong>Coordinator:</strong> {{ item.club.coordinator }}</div>
+            <div><strong>Meets:</strong> {{ item.club.meeting_day }}</div>
+        </div>
+        <form method="post" action="{% url 'join_club' item.club.id %}" class="join-form">
+            {% csrf_token %}
+            {% if item.request_status %}
+                <button type="submit"
+                        class="btn btn-block status-{{ item.request_status|lower }}"
+                        disabled>
+                    {% if item.request_status == 'Pending' %}
+                        Request Sent (Pending)
+                    {% else %}
+                        {{ item.request_status }}
+                    {% endif %}
+                </button>
+            {% else %}
+                <button type="submit" class="btn btn-primary btn-block">
+                    Request to Join
+                </button>
+            {% endif %}
+        </form>
+    </article>
+    {% empty %}
+    <p class="empty-msg">No clubs available right now.</p>
+    {% endfor %}
+</div>
+
+<p id="clubs-empty" class="empty-msg hidden">No clubs match your search.</p>
+{% endblock %}
