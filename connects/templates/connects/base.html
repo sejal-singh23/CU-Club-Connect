@@ -11,11 +11,25 @@
     {% if user.is_authenticated %}
     <header class="navbar">
         <div class="container nav-inner">
+            {% if is_club_admin %}
+            <a href="{% url 'club_admin_dashboard' %}" class="brand">
+                CU Club Connects <span class="role-tag">Admin</span>
+            </a>
+            <nav class="nav-links">
+                <a href="{% url 'club_admin_dashboard' %}" class="{% if active_page == 'admin_requests' %}active{% endif %}">Requests</a>
+                <a href="{% url 'club_admin_events' %}" class="{% if active_page == 'admin_events' %}active{% endif %}">Events</a>
+                <a href="{% url 'club_admin_announcements' %}" class="{% if active_page == 'admin_announcements' %}active{% endif %}">Announcements</a>
+                <a href="{% url 'profile' %}" class="{% if active_page == 'profile' %}active{% endif %}">Profile</a>
+            </nav>
+            {% else %}
             <a href="{% url 'clubs' %}" class="brand">CU Club Connects</a>
             <nav class="nav-links">
                 <a href="{% url 'clubs' %}" class="{% if active_page == 'clubs' %}active{% endif %}">Clubs</a>
                 <a href="{% url 'events' %}" class="{% if active_page == 'events' %}active{% endif %}">Events</a>
+                <a href="{% url 'announcements' %}" class="{% if active_page == 'announcements' %}active{% endif %}">Announcements</a>
+                <a href="{% url 'profile' %}" class="{% if active_page == 'profile' %}active{% endif %}">Profile</a>
             </nav>
+            {% endif %}
             <div class="nav-user">
                 <span class="username">Hi, {{ user.first_name|default:user.username }}</span>
                 <form method="post" action="{% url 'logout' %}">

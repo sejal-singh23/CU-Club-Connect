@@ -77,6 +77,39 @@ document.addEventListener('DOMContentLoaded', () => {
         clubFilter.addEventListener('change', filterEvents);
     }
 
+    // Live filter on Announcements page
+    const announcementSearch = document.getElementById('announcement-search');
+    const announcementClubFilter = document.getElementById('announcement-club-filter');
+    const announcementCards = document.querySelectorAll('.announcement-card');
+    const announcementsEmpty = document.getElementById('announcements-empty');
+
+    if (announcementSearch && announcementClubFilter) {
+        const filterAnnouncements = () => {
+            const query = announcementSearch.value.trim().toLowerCase();
+            const club = announcementClubFilter.value;
+            let visible = 0;
+
+            announcementCards.forEach((card) => {
+                const matchesQuery =
+                    card.dataset.title.includes(query) ||
+                    card.dataset.message.includes(query) ||
+                    card.dataset.club.includes(query);
+                const matchesClub = club === 'all' || card.dataset.club === club;
+
+                const show = matchesQuery && matchesClub;
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+
+            if (announcementsEmpty) {
+                announcementsEmpty.classList.toggle('hidden', visible > 0);
+            }
+        };
+
+        announcementSearch.addEventListener('input', filterAnnouncements);
+        announcementClubFilter.addEventListener('change', filterAnnouncements);
+    }
+
     // Send club join request via fetch
     const joinForms = document.querySelectorAll('.join-form');
     joinForms.forEach((form) => {

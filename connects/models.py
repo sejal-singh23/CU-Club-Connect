@@ -57,3 +57,31 @@ class JoinRequest(models.Model):
 
     def __str__(self):
         return f'{self.student.username} -> {self.club.name} ({self.status})'
+
+
+class ClubAdminProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='club_admin_profile')
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name='admins')
+
+    def __str__(self):
+        return f'{self.user.username} (Admin of {self.club.name})'
+
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=150)
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name='announcements')
+    message = models.TextField()
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='announcements',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.title} ({self.club.name})'

@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Club, Event, JoinRequest
+from .models import Announcement, Club, ClubAdminProfile, Event, JoinRequest
 
 
 class ConnectsTests(TestCase):
@@ -116,4 +116,144 @@ class ConnectsTests(TestCase):
         )
         self.assertRedirects(resp, reverse('clubs'))
         self.assertTrue(User.objects.filter(username='riya01', first_name='Riya').exists())
+
+    def test_club_admin_auth_and_management(self):
+        other_club = Club.objects.create(
+            name='Music Club',
+            category='Cultural',
+            description='Jam sessions and live shows.',
+            coordinator='Prof. Rao',
+            meeting_day='Fridays, 5 PM',
+        )
+
+        # Student cannot access club admin dashboard
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse('club_admin_dashboard'))
+        self.assertRedirects(resp, reverse('clubs'))
+        self.client.logout()
+
+        # Student account rejected on club admin login page
+        resp = self.client.post(
+            reverse('club_admin_login'),
+            {'username': 'teststudent', 'password': 'password123'},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'not registered as a club admin')
+
+        # Club admin registration
+        resp = self.client.post(
+            reverse('club_admin_register'),
+            {
+                'first_name': 'AdminUser',
+                'username': 'coding_admin',
+                'email': 'admin@cuclub.edu',
+                'club_id': str(self.club.id),
+                'password': 'password123',
+                'confirm_password': 'password123',
+            },
+        )
+        self.assertRedirects(resp, reverse('club_admin_dashboard'))
+        self.assertTrue(
+            ClubAdminProfile.objects.filter(user__username='coding_admin', club=self.club).exists()
+        )
+
+        # Create join requests for both clubs
+        own_req = JoinRequest.objects.create(student=self.user, club=self.club)
+        other_req = JoinRequest.objects.create(student=self.user, club=other_club)
+
+        # Dashboard shows own club request, not other club request
+        dash = self.client.get(reverse('club_admin_dashboard'))
+        self.assertContains(dash, 'teststudent')
+        self.assertNotContains(dash, 'Music Club')
+
+        # Approve own request
+        approve_resp = self.client.post(
+            reverse('update_request_status', args=[own_req.id, 'approve'])
+        )
+        self.assertRedirects(approve_resp, reverse('club_admin_dashboard'))
+        own_req.refresh_from_db()
+        self.assertEqual(own_req.status, 'Approved')
+
+        # Cannot modify another club's request
+        cross_resp = self.client.post(
+            reverse('update_request_status', args=[other_req.id, 'approve'])
+        )
+        self.assertEqual(cross_resp.status_code, 404)
+        other_req.refresh_from_db()
+        self.assertEqual(other_req.status, 'Pending')
+
+        # Create event as club admin
+        event_resp = self.client.post(
+            reverse('club_admin_events'),
+            {
+                'title': 'Django Meetup',
+                'venue': 'Room 204',
+                'date': '2027-02-10',
+                'time': '15:30',
+                'description': 'Hands-on backend session.',
+            },
+        )
+        self.assertRedirects(event_resp, reverse('club_admin_events'))
+        self.assertTrue(Event.objects.filter(title='Django Meetup', club=self.club).exists())
+
+        # Post announcement as club admin
+        ann_resp = self.client.post(
+            reverse('club_admin_announcements'),
+            {
+                'title': 'Session Moved',
+                'message': 'Friday meetup is now in Lab 102.',
+            },
+        )
+        self.assertRedirects(ann_resp, reverse('club_admin_announcements'))
+        self.assertTrue(
+            Announcement.objects.filter(title='Session Moved', club=self.club).exists()
+        )
+
+        # Logout redirects club admin to club admin login
+        logout_resp = self.client.post(reverse('logout'))
+        self.assertRedirects(logout_resp, reverse('club_admin_login'))
+
+        # Student sees created event and announcement
+        self.client.force_login(self.user)
+        events_resp = self.client.get(reverse('events'))
+        self.assertContains(events_resp, 'Django Meetup')
+        ann_page = self.client.get(reverse('announcements'))
+        self.assertContains(ann_page, 'Session Moved')
+        self.assertContains(ann_page, 'Friday meetup is now in Lab 102.')
+
+    def test_student_and_club_admin_profile_pages(self):
+        # Unauthenticated users redirected to login
+        self.assertRedirects(
+            self.client.get(reverse('profile')),
+            f"{reverse('login')}?next={reverse('profile')}",
+        )
+
+        # Student profile displays account details and club requests
+        JoinRequest.objects.create(student=self.user, club=self.club, status='Approved')
+        self.client.force_login(self.user)
+        student_profile = self.client.get(reverse('profile'))
+        self.assertEqual(student_profile.status_code, 200)
+        self.assertContains(student_profile, 'Student')
+        self.assertContains(student_profile, '@teststudent')
+        self.assertContains(student_profile, 'My Club Requests')
+        self.assertContains(student_profile, 'Coding Club')
+        self.assertContains(student_profile, 'Approved')
+        self.client.logout()
+
+        # Club admin profile displays admin role, managed club, and stats
+        admin_user = User.objects.create_user(
+            username='profadmin',
+            password='password123',
+            first_name='Meera',
+            email='meera@cuclub.edu',
+        )
+        ClubAdminProfile.objects.create(user=admin_user, club=self.club)
+        self.client.force_login(admin_user)
+        admin_profile = self.client.get(reverse('profile'))
+        self.assertEqual(admin_profile.status_code, 200)
+        self.assertContains(admin_profile, 'Club Admin')
+        self.assertContains(admin_profile, 'meera@cuclub.edu')
+        self.assertContains(admin_profile, 'Managed Club')
+        self.assertContains(admin_profile, 'Coding Club')
+        self.assertContains(admin_profile, 'Dr. Smith')
 

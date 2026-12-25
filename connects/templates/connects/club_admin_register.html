@@ -1,0 +1,60 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Club Admin Register - CU Club Connects{% endblock %}
+
+{% block content %}
+<div class="login-card">
+    <div class="login-header">
+        <div class="logo-badge logo-admin">CA</div>
+        <h1>Club Admin Registration</h1>
+        <p>Create an admin account to manage a campus club.</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'club_admin_register' %}" class="login-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="first_name">Full Name</label>
+            <input type="text" id="first_name" name="first_name" value="{{ form_data.first_name }}" placeholder="Enter your name" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ form_data.username }}" placeholder="Choose a username" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email (optional)</label>
+            <input type="email" id="email" name="email" value="{{ form_data.email }}" placeholder="admin@cuclub.edu">
+        </div>
+        <div class="form-group">
+            <label for="club_id">Select Club</label>
+            <select id="club_id" name="club_id" class="select" required>
+                <option value="">-- Choose a club --</option>
+                {% for club in clubs %}
+                <option value="{{ club.id }}" {% if form_data.club_id == club.id|stringformat:'s' %}selected{% endif %}>
+                    {{ club.name }} ({{ club.category }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="At least 6 characters" required>
+        </div>
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register as Club Admin</button>
+    </form>
+
+    <p class="auth-switch">
+        Already registered? <a href="{% url 'club_admin_login' %}">Login here</a>
+    </p>
+    <p class="auth-switch auth-switch-secondary">
+        Student? <a href="{% url 'register' %}">Register as Student</a>
+    </p>
+</div>
+{% endblock %}

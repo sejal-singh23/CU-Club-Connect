@@ -8,7 +8,7 @@ django.setup()
 
 from django.contrib.auth.models import User  # noqa: E402
 
-from connects.models import Club, Event  # noqa: E402
+from connects.models import Announcement, Club, ClubAdminProfile, Event, JoinRequest  # noqa: E402
 
 
 def seed():
@@ -144,7 +144,63 @@ def seed():
             },
         )
 
-    print(f'Seeded {User.objects.count()} users, {Club.objects.count()} clubs, and {Event.objects.count()} events.')
+    # Demo club admin account (CU Coding Club)
+    admin_user, created = User.objects.get_or_create(
+        username='admin_coding',
+        defaults={
+            'first_name': 'Rohan',
+            'last_name': 'Mehta',
+            'email': 'admin_coding@cuclub.edu',
+        },
+    )
+    if created:
+        admin_user.set_password('admin123')
+        admin_user.save()
+
+    ClubAdminProfile.objects.get_or_create(
+        user=admin_user,
+        defaults={'club': clubs['CU Coding Club']},
+    )
+
+    # Sample announcements
+    announcements_data = [
+        {
+            'title': 'First Semester Orientation',
+            'club': clubs['CU Coding Club'],
+            'message': 'Welcome to all new and returning members! Our first meetup this Wednesday will cover project tracks and study groups.',
+            'created_by': admin_user,
+        },
+        {
+            'title': 'Bring Your Own Laptop',
+            'club': clubs['Robotics & AI Society'],
+            'message': 'For the upcoming line-follower bot session, please bring a laptop with the Arduino IDE installed.',
+            'created_by': None,
+        },
+    ]
+
+    for data in announcements_data:
+        Announcement.objects.get_or_create(
+            title=data['title'],
+            club=data['club'],
+            defaults={
+                'message': data['message'],
+                'created_by': data['created_by'],
+            },
+        )
+
+    # Sample join request so the demo club admin sees one immediately
+    student1 = User.objects.filter(username='student1').first()
+    if student1:
+        JoinRequest.objects.get_or_create(
+            student=student1,
+            club=clubs['CU Coding Club'],
+        )
+
+    print(
+        f'Seeded {User.objects.count()} users, {Club.objects.count()} clubs, '
+        f'{Event.objects.count()} events, {ClubAdminProfile.objects.count()} club admins, '
+        f'and {Announcement.objects.count()} announcements.'
+    )
 
 
 if __name__ == '__main__':

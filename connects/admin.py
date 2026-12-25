@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Club, Event, JoinRequest
+from .models import Announcement, Club, ClubAdminProfile, Event, JoinRequest
 
 
 @admin.register(Club)
@@ -22,3 +22,17 @@ class JoinRequestAdmin(admin.ModelAdmin):
     list_display = ('student', 'club', 'status', 'created_at')
     list_filter = ('status', 'club')
     search_fields = ('student__username', 'club__name')
+
+
+@admin.register(ClubAdminProfile)
+class ClubAdminProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'club')
+    list_filter = ('club',)
+    search_fields = ('user__username', 'club__name')
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ('title', 'club', 'created_by', 'created_at')
+    list_filter = ('club',)
+    search_fields = ('title', 'message')

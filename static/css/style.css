@@ -57,6 +57,18 @@ body {
     font-weight: 700;
     color: var(--primary);
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.role-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #1f2937;
+    color: #fff;
 }
 
 .nav-links {
@@ -143,6 +155,10 @@ body {
     margin-bottom: 12px;
 }
 
+.logo-admin {
+    background: #1f2937;
+}
+
 .login-header h1 {
     font-size: 1.4rem;
     margin-bottom: 6px;
@@ -165,6 +181,8 @@ body {
 }
 
 .form-group input,
+.form-group select,
+.textarea,
 .input,
 .select {
     width: 100%;
@@ -172,15 +190,22 @@ body {
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 0.95rem;
+    font-family: inherit;
     background: var(--surface);
     color: var(--text);
 }
 
 .form-group input:focus,
+.form-group select:focus,
+.textarea:focus,
 .input:focus,
 .select:focus {
     outline: none;
     border-color: var(--primary);
+}
+
+.textarea {
+    resize: vertical;
 }
 
 .auth-switch {
@@ -198,6 +223,11 @@ body {
 
 .auth-switch a:hover {
     text-decoration: underline;
+}
+
+.auth-switch-secondary {
+    margin-top: 8px;
+    font-size: 0.85rem;
 }
 
 .demo-box {
@@ -415,6 +445,239 @@ body {
 .toast.show {
     opacity: 1;
     transform: translateY(0);
+}
+
+/* Club Admin & Announcements */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.form-panel {
+    margin-bottom: 28px;
+}
+
+.panel-title {
+    font-size: 1.15rem;
+    margin-bottom: 16px;
+}
+
+.section-block {
+    margin-top: 8px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.data-table th,
+.data-table td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.data-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.cell-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.action-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
+
+.btn-approve {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.btn-approve:hover {
+    background: #d1fae5;
+}
+
+.btn-reject {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.btn-reject:hover {
+    background: #fee2e2;
+}
+
+.stack-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.announcement-body {
+    color: var(--text);
+    font-size: 0.95rem;
+    white-space: pre-line;
+}
+
+/* Profile Page */
+.profile-card {
+    margin-bottom: 24px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatar-admin {
+    background: #1f2937;
+}
+
+.profile-name {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+}
+
+.badge-dark {
+    background: #1f2937;
+    color: #fff;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.detail-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+}
+
+.detail-value {
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.club-heading {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+}
+
+.profile-links {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.btn-link {
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
 }
 
 @media (max-width: 640px) {

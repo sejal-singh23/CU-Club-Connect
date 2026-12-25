@@ -1,0 +1,151 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}My Profile - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>My Profile</h1>
+        <p>
+            {% if is_club_admin %}
+                Your club admin account and managed club overview.
+            {% else %}
+                Your student account details and club membership requests.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="panel profile-card">
+    <div class="profile-header">
+        <div class="profile-avatar {% if is_club_admin %}avatar-admin{% endif %}">
+            {{ user.first_name|default:user.username|slice:":1"|upper }}
+        </div>
+        <div>
+            <h2 class="profile-name">
+                {% if user.get_full_name %}
+                    {{ user.get_full_name }}
+                {% else %}
+                    {{ user.username }}
+                {% endif %}
+            </h2>
+            <span class="badge {% if is_club_admin %}badge-dark{% endif %}">
+                {% if is_club_admin %}Club Admin{% else %}Student{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div class="profile-details">
+        <div class="detail-item">
+            <span class="detail-label">Username</span>
+            <span class="detail-value">@{{ user.username }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Email</span>
+            <span class="detail-value">{{ user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Role</span>
+            <span class="detail-value">{% if is_club_admin %}Club Admin{% else %}Student{% endif %}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Member Since</span>
+            <span class="detail-value">{{ user.date_joined|date:"M d, Y" }}</span>
+        </div>
+    </div>
+</section>
+
+{% if is_club_admin %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.pending }}</span>
+        <span class="stat-label">Pending Requests</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.approved }}</span>
+        <span class="stat-label">Approved Members</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.events }}</span>
+        <span class="stat-label">Events Created</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.announcements }}</span>
+        <span class="stat-label">Announcements</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="card-top">
+        <h2 class="panel-title">Managed Club</h2>
+        <span class="badge">{{ club.category }}</span>
+    </div>
+    <h3 class="club-heading">{{ club.name }}</h3>
+    <p class="card-desc">{{ club.description }}</p>
+    <div class="profile-details">
+        <div class="detail-item">
+            <span class="detail-label">Coordinator</span>
+            <span class="detail-value">{{ club.coordinator }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Meeting Day</span>
+            <span class="detail-value">{{ club.meeting_day }}</span>
+        </div>
+    </div>
+    <div class="action-group profile-links">
+        <a href="{% url 'club_admin_dashboard' %}" class="btn btn-sm btn-primary btn-link">Manage Requests</a>
+        <a href="{% url 'club_admin_events' %}" class="btn btn-sm btn-outline btn-link">Manage Events</a>
+        <a href="{% url 'club_admin_announcements' %}" class="btn btn-sm btn-outline btn-link">Announcements</a>
+    </div>
+</section>
+{% else %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.total }}</span>
+        <span class="stat-label">Total Requests</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.approved }}</span>
+        <span class="stat-label">Approved Clubs</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.pending }}</span>
+        <span class="stat-label">Pending Requests</span>
+    </div>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">My Club Requests</h2>
+    {% if join_requests %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Club</th>
+                    <th>Category</th>
+                    <th>Coordinator</th>
+                    <th>Requested On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in join_requests %}
+                <tr>
+                    <td><strong>{{ req.club.name }}</strong></td>
+                    <td>{{ req.club.category }}</td>
+                    <td>{{ req.club.coordinator }}</td>
+                    <td>{{ req.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="status-pill status-{{ req.status|lower }}">{{ req.status }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">You haven't sent any club join requests yet.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

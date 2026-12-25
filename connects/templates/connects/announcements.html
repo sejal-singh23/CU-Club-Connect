@@ -1,0 +1,41 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Announcements - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Announcements</h1>
+        <p>Latest updates posted by campus club admins.</p>
+    </div>
+    <div class="filters">
+        <input type="text" id="announcement-search" class="input" placeholder="Search announcements...">
+        <select id="announcement-club-filter" class="select">
+            <option value="all">All Clubs</option>
+            {% for club in clubs %}
+            <option value="{{ club.name|lower }}">{{ club.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</section>
+
+<div id="announcements-list" class="stack-list">
+    {% for item in announcements %}
+    <article class="card announcement-card"
+             data-title="{{ item.title|lower }}"
+             data-club="{{ item.club.name|lower }}"
+             data-message="{{ item.message|lower }}">
+        <div class="card-top">
+            <span class="badge">{{ item.club.name }}</span>
+            <span class="date-pill">{{ item.created_at|date:"M d, Y, g:i A" }}</span>
+        </div>
+        <h2 class="card-title">{{ item.title }}</h2>
+        <p class="announcement-body">{{ item.message }}</p>
+    </article>
+    {% empty %}
+    <p class="empty-msg">No announcements posted yet.</p>
+    {% endfor %}
+</div>
+
+<p id="announcements-empty" class="empty-msg hidden">No announcements match your search.</p>
+{% endblock %}
