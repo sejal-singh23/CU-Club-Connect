@@ -2,7 +2,7 @@
 
 CuClub is a web-based College Club Management System developed using Django. It provides a platform for students to explore college clubs, join clubs, view events, and stay updated with announcements. It also provides club administrators with tools to manage their clubs and student requests.
 
-## Features
+
 
 ### Student Features
 

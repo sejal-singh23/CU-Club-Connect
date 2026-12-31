@@ -1,0 +1,96 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Send Notifications - {{ club.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Send Notifications</h1>
+        <p>Notify students directly on behalf of <strong>{{ club.name }}</strong>.</p>
+    </div>
+</section>
+
+<section class="panel form-panel">
+    <h2 class="panel-title">New Notification</h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'club_admin_notifications' %}" class="admin-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="target">Send To</label>
+            <select id="target" name="target" class="select" required>
+                <option value="approved_members" {% if form_data.target == 'approved_members' %}selected{% endif %}>
+                    All Approved Club Members ({{ approved_member_count }})
+                </option>
+                <option value="all_students" {% if form_data.target == 'all_students' %}selected{% endif %}>
+                    All Students ({{ students|length }})
+                </option>
+                {% if students %}
+                <optgroup label="Individual Student">
+                    {% for student in students %}
+                    {% with sid=student.id|stringformat:"s" %}
+                    <option value="user:{{ sid }}" {% if form_data.target == "user:"|add:sid %}selected{% endif %}>
+                        {{ student.get_full_name|default:student.username }} (@{{ student.username }})
+                    </option>
+                    {% endwith %}
+                    {% endfor %}
+                </optgroup>
+                {% endif %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" value="{{ form_data.title }}" placeholder="e.g. Workshop Reminder" required>
+        </div>
+        <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" class="textarea" rows="4" placeholder="Write the notification message..." required>{{ form_data.message }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Notification</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">Recent Sent Notifications ({{ sent_notifications|length }})</h2>
+    {% if sent_notifications %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Recipient</th>
+                    <th>Title</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Sent On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in sent_notifications %}
+                <tr>
+                    <td>
+                        <strong>{{ item.recipient.first_name|default:item.recipient.username }}</strong>
+                        <div class="cell-sub">@{{ item.recipient.username }}</div>
+                    </td>
+                    <td><strong>{{ item.title }}</strong></td>
+                    <td>{{ item.message|truncatechars:80 }}</td>
+                    <td>
+                        {% if item.is_read %}
+                            <span class="status-pill status-approved">Read</span>
+                        {% else %}
+                            <span class="status-pill status-pending">Unread</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.created_at|date:"M d, Y, g:i A" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No notifications sent by {{ club.name }} yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Notifications - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p>Direct updates sent to you by club admins.</p>
+    </div>
+    {% if unread_count > 0 %}
+    <form method="post" action="{% url 'mark_all_notifications_read' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">Mark All as Read ({{ unread_count }})</button>
+    </form>
+    {% endif %}
+</section>
+
+<div class="stack-list">
+    {% for item in notifications %}
+    <article class="card notification-card {% if not item.is_read %}notification-unread{% endif %}">
+        <div class="card-top">
+            <div class="badge-row">
+                <span class="badge">{{ item.club.name }}</span>
+                {% if not item.is_read %}
+                <span class="status-pill status-pending">New</span>
+                {% endif %}
+            </div>
+            <span class="date-pill">{{ item.created_at|date:"M d, Y, g:i A" }}</span>
+        </div>
+        <h2 class="card-title">{{ item.title }}</h2>
+        <p class="announcement-body">{{ item.message }}</p>
+        {% if not item.is_read %}
+        <div class="notif-actions">
+            <form method="post" action="{% url 'mark_notification_read' item.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline">Mark as Read</button>
+            </form>
+        </div>
+        {% endif %}
+    </article>
+    {% empty %}
+    <p class="empty-msg">You have no notifications yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

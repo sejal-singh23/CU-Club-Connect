@@ -680,6 +680,139 @@ body {
     color: var(--primary);
 }
 
+/* Notifications & Event Registration */
+.nav-links {
+    flex-wrap: wrap;
+}
+
+.nav-badge {
+    display: inline-block;
+    min-width: 18px;
+    padding: 1px 6px;
+    margin-left: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+}
+
+.badge-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.notification-card {
+    border-left: 4px solid var(--border);
+}
+
+.notification-unread {
+    border-left-color: var(--primary);
+    background: #fffdfd;
+}
+
+.notif-actions {
+    margin-top: 14px;
+}
+
+.card-actions {
+    margin-top: 14px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.back-row {
+    margin-bottom: 14px;
+}
+
+.back-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+.reg-event-title {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+}
+
+.reg-meta {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.info-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.share-box {
+    margin-top: 0;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.share-box code {
+    background: #e5e7eb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text);
+}
+
+.sub-section {
+    margin: 16px 0;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.sub-fields {
+    margin-top: 12px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.table-link {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.table-link:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 640px) {
     .nav-inner {
         height: auto;

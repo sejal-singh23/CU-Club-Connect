@@ -1,0 +1,126 @@
+{% extends 'connects/base.html' %}
+
+{% block title %}Register for {{ event.title }} - CU Club Connects{% endblock %}
+
+{% block content %}
+<div class="back-row">
+    <a href="{% url 'events' %}" class="back-link">&larr; Back to Explore Events</a>
+</div>
+
+<section class="panel form-panel">
+    <div class="card-top">
+        <span class="badge">{{ event.club.name }}</span>
+        {% if event.registration_enabled and state.can_register %}
+            <span class="status-pill status-approved">Registration Open</span>
+        {% elif existing_registration %}
+            <span class="status-pill status-approved">You're Registered</span>
+        {% else %}
+            <span class="status-pill status-rejected">Registration Closed</span>
+        {% endif %}
+    </div>
+
+    <h1 class="reg-event-title">{{ event.title }}</h1>
+    <p class="card-desc">{{ event.description }}</p>
+
+    <div class="profile-details reg-meta">
+        <div class="detail-item">
+            <span class="detail-label">Date</span>
+            <span class="detail-value">{{ event.date|date:"M d, Y" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Time</span>
+            <span class="detail-value">{{ event.time|time:"g:i A" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Venue</span>
+            <span class="detail-value">{{ event.venue }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Seats</span>
+            <span class="detail-value">
+                {% if event.max_seats %}
+                    {{ state.seats_left }} left ({{ state.registration_count }} / {{ event.max_seats }})
+                {% else %}
+                    Unlimited ({{ state.registration_count }} registered)
+                {% endif %}
+            </span>
+        </div>
+        {% if event.registration_deadline %}
+        <div class="detail-item">
+            <span class="detail-label">Deadline</span>
+            <span class="detail-value">{{ event.registration_deadline|date:"M d, Y" }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if event.registration_instructions %}
+    <div class="info-box">
+        <strong>Instructions from {{ event.club.name }}:</strong>
+        <p class="announcement-body">{{ event.registration_instructions }}</p>
+    </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">Event Registration</h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if existing_registration %}
+        <div class="alert">
+            You are confirmed to attend <strong>{{ event.title }}</strong>.
+        </div>
+        <div class="profile-details">
+            <div class="detail-item">
+                <span class="detail-label">Registered Student</span>
+                <span class="detail-value">{{ user.get_full_name|default:user.username }} (@{{ user.username }})</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value">{{ existing_registration.phone|default:"Not provided" }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Notes</span>
+                <span class="detail-value">{{ existing_registration.notes|default:"-" }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Registered On</span>
+                <span class="detail-value">{{ existing_registration.created_at|date:"M d, Y, g:i A" }}</span>
+            </div>
+        </div>
+    {% elif not event.registration_enabled %}
+        <p class="empty-msg">Registration is not open for this event yet.</p>
+    {% elif state.deadline_passed %}
+        <p class="empty-msg">The registration deadline for this event has passed.</p>
+    {% elif state.is_full %}
+        <p class="empty-msg">Sorry, all available seats for this event have been filled.</p>
+    {% else %}
+        <form method="post" action="{% url 'event_register' event.id %}" class="admin-form">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input type="text" value="{{ user.get_full_name|default:user.username }}" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="text" value="{{ user.email|default:'Not provided' }}" disabled>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Phone Number (optional)</label>
+                    <input type="text" id="phone" name="phone" value="{{ form_data.phone }}" placeholder="e.g. 9876543210">
+                </div>
+                <div class="form-group">
+                    <label for="notes">Department / Year or Notes (optional)</label>
+                    <input type="text" id="notes" name="notes" value="{{ form_data.notes }}" placeholder="e.g. CSE 2nd Year">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Confirm Registration</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

@@ -11,7 +11,19 @@ urlpatterns = [
     path('clubs/', views.clubs_view, name='clubs'),
     path('clubs/<int:club_id>/join/', views.join_club_view, name='join_club'),
     path('events/', views.events_view, name='events'),
+    path('events/<int:event_id>/register/', views.event_register_view, name='event_register'),
     path('announcements/', views.announcements_view, name='announcements'),
+    path('notifications/', views.notifications_view, name='notifications'),
+    path(
+        'notifications/<int:notification_id>/read/',
+        views.mark_notification_read_view,
+        name='mark_notification_read',
+    ),
+    path(
+        'notifications/read-all/',
+        views.mark_all_notifications_read_view,
+        name='mark_all_notifications_read',
+    ),
     path('profile/', views.profile_view, name='profile'),
 
     # Club admin auth & management pages
@@ -25,8 +37,18 @@ urlpatterns = [
     ),
     path('club-admin/events/', views.club_admin_events_view, name='club_admin_events'),
     path(
+        'club-admin/events/<int:event_id>/registration/',
+        views.club_admin_event_registration_view,
+        name='club_admin_event_registration',
+    ),
+    path(
         'club-admin/announcements/',
         views.club_admin_announcements_view,
         name='club_admin_announcements',
+    ),
+    path(
+        'club-admin/notifications/',
+        views.club_admin_notifications_view,
+        name='club_admin_notifications',
     ),
 ]

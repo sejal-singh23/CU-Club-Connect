@@ -31,6 +31,10 @@ class Event(models.Model):
     time = models.TimeField()
     venue = models.CharField(max_length=120)
     description = models.TextField()
+    registration_enabled = models.BooleanField(default=False)
+    registration_deadline = models.DateField(null=True, blank=True)
+    max_seats = models.PositiveIntegerField(null=True, blank=True)
+    registration_instructions = models.TextField(blank=True)
 
     class Meta:
         ordering = ['date', 'time']
@@ -85,3 +89,40 @@ class Announcement(models.Model):
 
     def __str__(self):
         return f'{self.title} ({self.club.name})'
+
+
+class Notification(models.Model):
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name='notifications')
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    title = models.CharField(max_length=150)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='sent_notifications',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.title} -> {self.recipient.username} ({self.club.name})'
+
+
+class EventRegistration(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='registrations')
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='event_registrations')
+    phone = models.CharField(max_length=20, blank=True)
+    notes = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('event', 'student')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.student.username} -> {self.event.title}'

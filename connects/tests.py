@@ -4,7 +4,15 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Announcement, Club, ClubAdminProfile, Event, JoinRequest
+from .models import (
+    Announcement,
+    Club,
+    ClubAdminProfile,
+    Event,
+    EventRegistration,
+    JoinRequest,
+    Notification,
+)
 
 
 class ConnectsTests(TestCase):
@@ -256,4 +264,180 @@ class ConnectsTests(TestCase):
         self.assertContains(admin_profile, 'Managed Club')
         self.assertContains(admin_profile, 'Coding Club')
         self.assertContains(admin_profile, 'Dr. Smith')
+
+    def test_notifications_flow(self):
+        other_student = User.objects.create_user(
+            username='student_two',
+            password='password123',
+            first_name='Kabir',
+        )
+        admin_user = User.objects.create_user(
+            username='notif_admin',
+            password='password123',
+            first_name='Neha',
+        )
+        ClubAdminProfile.objects.create(user=admin_user, club=self.club)
+        JoinRequest.objects.create(student=self.user, club=self.club, status='Approved')
+
+        # Club admin sends to approved members (only teststudent)
+        self.client.force_login(admin_user)
+        resp = self.client.post(
+            reverse('club_admin_notifications'),
+            {
+                'target': 'approved_members',
+                'title': 'Team Sync',
+                'message': 'Meeting starts at 4 PM sharp.',
+            },
+        )
+        self.assertRedirects(resp, reverse('club_admin_notifications'))
+        self.assertEqual(Notification.objects.filter(recipient=self.user).count(), 1)
+        self.assertEqual(Notification.objects.filter(recipient=other_student).count(), 0)
+
+        # Club admin sends to all students
+        self.client.post(
+            reverse('club_admin_notifications'),
+            {
+                'target': 'all_students',
+                'title': 'Hackathon Open',
+                'message': 'Register this week!',
+            },
+        )
+        self.assertEqual(Notification.objects.filter(recipient=self.user).count(), 2)
+        self.assertEqual(Notification.objects.filter(recipient=other_student).count(), 1)
+        self.client.logout()
+
+        # Student sees unread count badge, reads one, then marks all read
+        self.client.force_login(self.user)
+        clubs_page = self.client.get(reverse('clubs'))
+        self.assertEqual(clubs_page.context['unread_notifications_count'], 2)
+        notif_page = self.client.get(reverse('notifications'))
+        self.assertContains(notif_page, 'Team Sync')
+        self.assertContains(notif_page, 'Hackathon Open')
+
+        first_notif = Notification.objects.get(recipient=self.user, title='Team Sync')
+        self.client.post(reverse('mark_notification_read', args=[first_notif.id]))
+        first_notif.refresh_from_db()
+        self.assertTrue(first_notif.is_read)
+
+        self.client.post(reverse('mark_all_notifications_read'))
+        self.assertEqual(
+            Notification.objects.filter(recipient=self.user, is_read=False).count(), 0
+        )
+
+    def test_event_registration_flow(self):
+        other_club = Club.objects.create(
+            name='Art Club',
+            category='Arts',
+            description='Painting and sketching.',
+            coordinator='Ms. Sen',
+            meeting_day='Saturdays, 11 AM',
+        )
+        other_event = Event.objects.create(
+            title='Sketch Jam',
+            club=other_club,
+            date=date(2027, 3, 1),
+            time=time(11, 0),
+            venue='Studio 2',
+            description='Bring sketchbooks.',
+        )
+        admin_user = User.objects.create_user(
+            username='event_admin',
+            password='password123',
+            first_name='Rohan',
+        )
+        ClubAdminProfile.objects.create(user=admin_user, club=self.club)
+
+        # Club admin cannot manage another club's event registration page
+        self.client.force_login(admin_user)
+        cross_resp = self.client.get(
+            reverse('club_admin_event_registration', args=[other_event.id])
+        )
+        self.assertEqual(cross_resp.status_code, 404)
+
+        # Club admin enables registration on existing event with max_seats=1
+        save_resp = self.client.post(
+            reverse('club_admin_event_registration', args=[self.event.id]),
+            {
+                'registration_enabled': 'on',
+                'registration_deadline': '2027-01-14',
+                'max_seats': '1',
+                'registration_instructions': 'Bring your laptop.',
+            },
+        )
+        self.assertRedirects(
+            save_resp, reverse('club_admin_event_registration', args=[self.event.id])
+        )
+        self.event.refresh_from_db()
+        self.assertTrue(self.event.registration_enabled)
+        self.assertEqual(self.event.max_seats, 1)
+
+        # Club admin can also create a new event with registration enabled
+        create_resp = self.client.post(
+            reverse('club_admin_events'),
+            {
+                'title': 'JS Lab',
+                'venue': 'Lab 202',
+                'date': '2027-02-20',
+                'time': '10:00',
+                'description': 'Interactive JS session.',
+                'registration_enabled': 'on',
+                'max_seats': '25',
+                'registration_instructions': 'ID card required.',
+            },
+        )
+        self.assertRedirects(create_resp, reverse('club_admin_events'))
+        self.assertTrue(
+            Event.objects.filter(title='JS Lab', registration_enabled=True, max_seats=25).exists()
+        )
+        self.client.logout()
+
+        # Student sees Register to Attend and registers for the event
+        self.client.force_login(self.user)
+        events_page = self.client.get(reverse('events'))
+        self.assertContains(events_page, 'Register to Attend')
+
+        reg_resp = self.client.post(
+            reverse('event_register', args=[self.event.id]),
+            {'phone': '9998887776', 'notes': 'CSE 3rd Year'},
+        )
+        self.assertRedirects(reg_resp, reverse('event_register', args=[self.event.id]))
+        self.assertEqual(
+            EventRegistration.objects.filter(event=self.event, student=self.user).count(), 1
+        )
+
+        # Duplicate registration blocked
+        self.client.post(
+            reverse('event_register', args=[self.event.id]),
+            {'phone': '0000000000', 'notes': 'Again'},
+        )
+        self.assertEqual(
+            EventRegistration.objects.filter(event=self.event, student=self.user).count(), 1
+        )
+
+        # Student profile lists the registered event
+        profile_page = self.client.get(reverse('profile'))
+        self.assertContains(profile_page, 'My Registered Events')
+        self.assertContains(profile_page, 'HTML Workshop')
+        self.client.logout()
+
+        # Another student blocked because max_seats=1 is full
+        second_student = User.objects.create_user(
+            username='late_student', password='password123'
+        )
+        self.client.force_login(second_student)
+        full_resp = self.client.post(
+            reverse('event_register', args=[self.event.id]),
+            {'phone': '1112223334', 'notes': 'Late'},
+        )
+        self.assertEqual(full_resp.status_code, 200)
+        self.assertContains(full_resp, 'all seats for this event are filled')
+        self.assertEqual(EventRegistration.objects.filter(event=self.event).count(), 1)
+
+        # Club admin sees the registered student on the management page
+        self.client.force_login(admin_user)
+        mgmt_page = self.client.get(
+            reverse('club_admin_event_registration', args=[self.event.id])
+        )
+        self.assertContains(mgmt_page, '9998887776')
+        self.assertContains(mgmt_page, 'CSE 3rd Year')
 

@@ -102,7 +102,7 @@
 <section class="stats-grid">
     <div class="stat-card">
         <span class="stat-value">{{ stats.total }}</span>
-        <span class="stat-label">Total Requests</span>
+        <span class="stat-label">Club Requests</span>
     </div>
     <div class="stat-card">
         <span class="stat-value">{{ stats.approved }}</span>
@@ -112,9 +112,13 @@
         <span class="stat-value">{{ stats.pending }}</span>
         <span class="stat-label">Pending Requests</span>
     </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.events_registered }}</span>
+        <span class="stat-label">Events Registered</span>
+    </div>
 </section>
 
-<section class="panel">
+<section class="panel form-panel">
     <h2 class="panel-title">My Club Requests</h2>
     {% if join_requests %}
     <div class="table-wrap">
@@ -145,6 +149,40 @@
     </div>
     {% else %}
     <p class="empty-msg">You haven't sent any club join requests yet.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">My Registered Events</h2>
+    {% if event_registrations %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Club</th>
+                    <th>Date &amp; Time</th>
+                    <th>Venue</th>
+                    <th>Registered On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in event_registrations %}
+                <tr>
+                    <td>
+                        <a href="{% url 'event_register' reg.event.id %}" class="table-link"><strong>{{ reg.event.title }}</strong></a>
+                    </td>
+                    <td>{{ reg.event.club.name }}</td>
+                    <td>{{ reg.event.date|date:"M d, Y" }} &middot; {{ reg.event.time|time:"g:i A" }}</td>
+                    <td>{{ reg.event.venue }}</td>
+                    <td>{{ reg.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">You haven't registered for any events yet.</p>
     {% endif %}
 </section>
 {% endif %}

@@ -8,7 +8,15 @@ django.setup()
 
 from django.contrib.auth.models import User  # noqa: E402
 
-from connects.models import Announcement, Club, ClubAdminProfile, Event, JoinRequest  # noqa: E402
+from connects.models import (  # noqa: E402
+    Announcement,
+    Club,
+    ClubAdminProfile,
+    Event,
+    EventRegistration,
+    JoinRequest,
+    Notification,
+)
 
 
 def seed():
@@ -196,10 +204,35 @@ def seed():
             club=clubs['CU Coding Club'],
         )
 
+    # Enable registration on a sample event so students can try it right away
+    workshop = Event.objects.filter(
+        title='Web Dev Starter Workshop',
+        club=clubs['CU Coding Club'],
+    ).first()
+    if workshop and not workshop.registration_enabled:
+        workshop.registration_enabled = True
+        workshop.registration_deadline = date(2027, 1, 10)
+        workshop.max_seats = 40
+        workshop.registration_instructions = 'Bring your laptop and college ID card. Please arrive 10 minutes early.'
+        workshop.save()
+
+    # Sample notification for student1
+    if student1:
+        Notification.objects.get_or_create(
+            club=clubs['CU Coding Club'],
+            recipient=student1,
+            title='Welcome to CU Coding Club Updates',
+            defaults={
+                'message': 'Registration is now open for the Web Dev Starter Workshop. Reserve your seat on the Events page!',
+                'created_by': admin_user,
+            },
+        )
+
     print(
         f'Seeded {User.objects.count()} users, {Club.objects.count()} clubs, '
         f'{Event.objects.count()} events, {ClubAdminProfile.objects.count()} club admins, '
-        f'and {Announcement.objects.count()} announcements.'
+        f'{Announcement.objects.count()} announcements, {Notification.objects.count()} notifications, '
+        f'and {EventRegistration.objects.count()} event registrations.'
     )
 
 
