@@ -1,6 +1,6 @@
-# CuClub – College Club Management System
+# CuClub Connect – College Club Management System
 
-CuClub is a web-based College Club Management System developed using Django. It provides a platform for students to explore college clubs, join clubs, view events, and stay updated with announcements. It also provides club administrators with tools to manage their clubs and student requests.
+CuClub Connect is a web-based College Club Management System developed using Django. It provides a platform for students to explore college clubs, join clubs, view events, and stay updated with announcements. It also provides club administrators with tools to manage their clubs and student requests.
 
 
 
@@ -33,13 +33,13 @@ CuClub is a web-based College Club Management System developed using Django. It 
 1. Clone the repository:
 
    ```bash
-   git clone YOUR_GITHUB_REPOSITORY_URL
+   git clone https://github.com/sejal-singh23/CU-Club-Connect.git
    ```
 
 2. Navigate to the project directory:
 
    ```bash
-   cd CuClub
+   cd CU-Club-Connect
    ```
 
 3. Create a virtual environment:
@@ -82,7 +82,7 @@ CuClub is a web-based College Club Management System developed using Django. It 
 
 ## Project Purpose
 
-The main objective of CuClub is to simplify college club management by providing a centralized platform for students and club administrators.
+The main objective of CuClub Connect is to simplify college club management by providing a centralized platform for students and club administrators.
 
 ## Developed With
 
