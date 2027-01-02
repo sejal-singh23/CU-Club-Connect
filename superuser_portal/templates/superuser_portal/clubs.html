@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Clubs - Super User{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Manage Clubs</h1>
+        <p>View all campus clubs, create new ones, or remove existing clubs.</p>
+    </div>
+</section>
+
+<section class="panel form-panel">
+    <h2 class="panel-title">Add New Club</h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'superuser_clubs' %}" class="admin-form">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Club Name</label>
+                <input type="text" id="name" name="name" value="{{ form_data.name }}" placeholder="e.g. Music & Band Society" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="select" required>
+                    <option value="">-- Choose category --</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if form_data.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="coordinator">Coordinator</label>
+                <input type="text" id="coordinator" name="coordinator" value="{{ form_data.coordinator }}" placeholder="e.g. Dr. Aditi Verma" required>
+            </div>
+            <div class="form-group">
+                <label for="meeting_day">Meeting Day &amp; Time</label>
+                <input type="text" id="meeting_day" name="meeting_day" value="{{ form_data.meeting_day }}" placeholder="e.g. Every Wednesday, 4:00 PM" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" class="textarea" rows="3" placeholder="What does this club do?" required>{{ form_data.description }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Club</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="page-header compact-header">
+        <h2 class="panel-title">All Clubs ({{ club_items|length }})</h2>
+        <input type="text" id="table-search" data-target=".super-club-row" class="input" placeholder="Search clubs...">
+    </div>
+    {% if club_items %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Club</th>
+                    <th>Category</th>
+                    <th>Coordinator</th>
+                    <th>Admins</th>
+                    <th>Members</th>
+                    <th>Events</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in club_items %}
+                <tr class="super-club-row"
+                    data-search="{{ item.club.name|lower }} {{ item.club.category|lower }} {{ item.club.coordinator|lower }}">
+                    <td>
+                        <strong>{{ item.club.name }}</strong>
+                        <div class="cell-sub">{{ item.club.meeting_day }}</div>
+                    </td>
+                    <td><span class="badge">{{ item.club.category }}</span></td>
+                    <td>{{ item.club.coordinator }}</td>
+                    <td>
+                        {% if item.admins %}
+                            {% for admin in item.admins %}
+                                <span class="status-pill status-approved">@{{ admin.username }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="cell-sub">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.approved_members }}</td>
+                    <td>{{ item.club.event_count }}</td>
+                    <td>
+                        <form method="post" action="{% url 'superuser_delete_club' item.club.id %}"
+                              data-confirm="Delete {{ item.club.name }} and its related events/requests?">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-reject">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No clubs exist yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

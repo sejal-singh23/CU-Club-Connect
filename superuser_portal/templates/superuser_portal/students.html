@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Students - Super User{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Manage Students</h1>
+        <p>View registered students and remove accounts if needed. Club memberships are managed by club admins.</p>
+    </div>
+    <input type="text" id="table-search" data-target=".super-student-row" class="input" placeholder="Search students...">
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">All Students ({{ student_items|length }})</h2>
+    {% if student_items %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Approved Clubs</th>
+                    <th>Pending</th>
+                    <th>Events</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in student_items %}
+                <tr class="super-student-row"
+                    data-search="{{ item.student.get_full_name|lower }} {{ item.student.username|lower }} {{ item.student.email|lower }}">
+                    <td>
+                        <strong>{{ item.student.get_full_name|default:item.student.username }}</strong>
+                        <div class="cell-sub">@{{ item.student.username }}</div>
+                    </td>
+                    <td>{{ item.student.email|default:"-" }}</td>
+                    <td>{{ item.student.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        {% if item.approved_clubs %}
+                            <div class="badge-row">
+                                {% for cname in item.approved_clubs %}
+                                <span class="badge">{{ cname }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <span class="cell-sub">None</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.pending_count }}</td>
+                    <td>{{ item.events_count }}</td>
+                    <td>
+                        <form method="post" action="{% url 'superuser_delete_student' item.student.id %}"
+                              data-confirm="Remove student @{{ item.student.username }}?">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-reject">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No student accounts registered yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

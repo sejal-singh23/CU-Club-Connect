@@ -110,6 +110,50 @@ document.addEventListener('DOMContentLoaded', () => {
         announcementClubFilter.addEventListener('change', filterAnnouncements);
     }
 
+    // Live search for super user tables
+    const tableSearch = document.getElementById('table-search');
+    if (tableSearch && tableSearch.dataset.target) {
+        const rows = document.querySelectorAll(tableSearch.dataset.target);
+        tableSearch.addEventListener('input', () => {
+            const query = tableSearch.value.trim().toLowerCase();
+            rows.forEach((row) => {
+                const text = row.dataset.search || '';
+                row.classList.toggle('hidden', !text.includes(query));
+            });
+        });
+    }
+
+    // Confirmation prompt for destructive forms
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!window.confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    // Live preview for profile photo upload
+    const photoInput = document.getElementById('photo-input');
+    const photoPreview = document.getElementById('photo-preview');
+    const photoFallback = document.getElementById('photo-preview-fallback');
+    if (photoInput && photoPreview) {
+        photoInput.addEventListener('change', () => {
+            const file = photoInput.files && photoInput.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                photoPreview.src = e.target.result;
+                photoPreview.classList.remove('hidden');
+                if (photoFallback) photoFallback.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
     // Send club join request via fetch
     const joinForms = document.querySelectorAll('.join-form');
     joinForms.forEach((form) => {

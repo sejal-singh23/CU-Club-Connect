@@ -8,15 +8,10 @@ django.setup()
 
 from django.contrib.auth.models import User  # noqa: E402
 
-from connects.models import (  # noqa: E402
-    Announcement,
-    Club,
-    ClubAdminProfile,
-    Event,
-    EventRegistration,
-    JoinRequest,
-    Notification,
-)
+from announcements.models import Announcement  # noqa: E402
+from clubs.models import Club, ClubAdminProfile, JoinRequest  # noqa: E402
+from events.models import Event, EventRegistration  # noqa: E402
+from notifications.models import Notification  # noqa: E402
 
 
 def seed():
@@ -169,6 +164,25 @@ def seed():
         user=admin_user,
         defaults={'club': clubs['CU Coding Club']},
     )
+
+    # Demo super user account
+    super_user, created = User.objects.get_or_create(
+        username='superadmin',
+        defaults={
+            'first_name': 'Campus',
+            'last_name': 'SuperUser',
+            'email': 'superadmin@cuclub.edu',
+            'is_staff': True,
+            'is_superuser': True,
+        },
+    )
+    if created:
+        super_user.set_password('super123')
+        super_user.save()
+    elif not super_user.is_superuser:
+        super_user.is_superuser = True
+        super_user.is_staff = True
+        super_user.save()
 
     # Sample announcements
     announcements_data = [

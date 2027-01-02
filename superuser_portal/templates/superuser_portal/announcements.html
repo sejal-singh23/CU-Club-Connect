@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Announcements - Super User{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Manage Announcements</h1>
+        <p>Post announcements for any club or remove outdated announcements.</p>
+    </div>
+</section>
+
+<section class="panel form-panel">
+    <h2 class="panel-title">Post New Announcement</h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'superuser_announcements' %}" class="admin-form">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label for="club_id">Select Club</label>
+                <select id="club_id" name="club_id" class="select" required>
+                    <option value="">-- Choose club --</option>
+                    {% for club in clubs %}
+                    {% with cid=club.id|stringformat:"s" %}
+                    <option value="{{ cid }}" {% if form_data.club_id == cid %}selected{% endif %}>
+                        {{ club.name }}
+                    </option>
+                    {% endwith %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" value="{{ form_data.title }}" placeholder="e.g. Campus Fest Registration Open" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" class="textarea" rows="3" placeholder="Write the announcement details..." required>{{ form_data.message }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Post Announcement</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="page-header compact-header">
+        <h2 class="panel-title">All Announcements ({{ announcements|length }})</h2>
+        <input type="text" id="table-search" data-target=".super-ann-row" class="input" placeholder="Search announcements...">
+    </div>
+    {% if announcements %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Club</th>
+                    <th>Title</th>
+                    <th>Message</th>
+                    <th>Posted By</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in announcements %}
+                <tr class="super-ann-row"
+                    data-search="{{ item.club.name|lower }} {{ item.title|lower }} {{ item.message|lower }}">
+                    <td><span class="badge">{{ item.club.name }}</span></td>
+                    <td><strong>{{ item.title }}</strong></td>
+                    <td>{{ item.message|truncatechars:80 }}</td>
+                    <td>{{ item.created_by.username|default:"System" }}</td>
+                    <td>{{ item.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'superuser_delete_announcement' item.id %}"
+                              data-confirm="Delete announcement '{{ item.title }}'?">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-reject">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No announcements posted yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Super User Dashboard - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Super User Dashboard</h1>
+        <p>Overview of all clubs, students, admins, events, and announcements.</p>
+    </div>
+    <div class="action-group">
+        <a href="{% url 'superuser_clubs' %}" class="btn btn-sm btn-primary btn-link">Manage Clubs</a>
+        <a href="{% url 'superuser_students' %}" class="btn btn-sm btn-outline btn-link">Manage Students</a>
+        <a href="{% url 'superuser_assign' %}" class="btn btn-sm btn-outline btn-link">Assign Clubs</a>
+        <a href="{% url 'superuser_announcements' %}" class="btn btn-sm btn-outline btn-link">Announcements</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.clubs }}</span>
+        <span class="stat-label">Total Clubs</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.students }}</span>
+        <span class="stat-label">Total Students</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.club_admins }}</span>
+        <span class="stat-label">Club Admins</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.pending_requests }}</span>
+        <span class="stat-label">Pending Requests</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.events }}</span>
+        <span class="stat-label">Total Events</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.announcements }}</span>
+        <span class="stat-label">Announcements</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="card-top">
+        <h2 class="panel-title">All Clubs Overview ({{ club_items|length }})</h2>
+        <a href="{% url 'superuser_clubs' %}" class="table-link">Add / Delete Clubs &rarr;</a>
+    </div>
+    {% if club_items %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Club Name</th>
+                    <th>Category</th>
+                    <th>Coordinator</th>
+                    <th>Assigned Admins</th>
+                    <th>Members</th>
+                    <th>Events</th>
+                    <th>Announcements</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in club_items %}
+                <tr>
+                    <td>
+                        <strong>{{ item.club.name }}</strong>
+                        <div class="cell-sub">{{ item.club.meeting_day }}</div>
+                    </td>
+                    <td><span class="badge">{{ item.club.category }}</span></td>
+                    <td>{{ item.club.coordinator }}</td>
+                    <td>
+                        {% if item.admins %}
+                            {% for admin in item.admins %}
+                                <span class="status-pill status-approved">@{{ admin.username }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="cell-sub">None</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.approved_members }}</td>
+                    <td>{{ item.club.event_count }}</td>
+                    <td>{{ item.club.announcement_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No clubs created yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

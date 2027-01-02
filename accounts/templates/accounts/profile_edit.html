@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - CU Club Connects{% endblock %}
+
+{% block content %}
+<div class="back-row">
+    <a href="{% url 'profile' %}" class="back-link">&larr; Back to My Profile</a>
+</div>
+
+<section class="page-header">
+    <div>
+        <h1>Edit Profile</h1>
+        <p>Update your personal details and profile photo.</p>
+    </div>
+</section>
+
+<section class="panel form-panel">
+    <h2 class="panel-title">Profile Photo</h2>
+    <div class="photo-editor">
+        <div class="photo-preview-wrap">
+            {% if user_profile.photo %}
+                <img id="photo-preview" src="{{ user_profile.photo.url }}" alt="Profile photo preview" class="profile-avatar-img">
+                <div id="photo-preview-fallback" class="profile-avatar hidden {% if is_superuser_portal %}avatar-super{% elif is_club_admin %}avatar-admin{% endif %}">
+                    {{ user.first_name|default:user.username|slice:":1"|upper }}
+                </div>
+            {% else %}
+                <img id="photo-preview" src="" alt="Profile photo preview" class="profile-avatar-img hidden">
+                <div id="photo-preview-fallback" class="profile-avatar {% if is_superuser_portal %}avatar-super{% elif is_club_admin %}avatar-admin{% endif %}">
+                    {{ user.first_name|default:user.username|slice:":1"|upper }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="photo-editor-meta">
+            <p class="cell-sub">Accepted formats: JPG, PNG, GIF, or WEBP (max 5 MB).</p>
+            {% if user_profile.photo %}
+            <form method="post" action="{% url 'remove_profile_photo' %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-reject">Remove Current Photo</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title">Personal Information</h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'edit_profile' %}" enctype="multipart/form-data" class="admin-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="photo-input">Upload New Profile Photo (optional)</label>
+            <input type="file" id="photo-input" name="photo" accept=".jpg,.jpeg,.png,.gif,.webp,image/*" class="file-input">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name" value="{{ form_data.first_name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name" value="{{ form_data.last_name }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ form_data.email }}" placeholder="name@cuclub.edu">
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" value="{{ form_data.phone }}" placeholder="e.g. 9876543210">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input type="text" id="department" name="department" value="{{ form_data.department }}" placeholder="e.g. Computer Science & Engineering">
+            </div>
+            <div class="form-group">
+                <label for="year_or_designation">{% if is_superuser_portal or is_club_admin %}Designation{% else %}Year / Batch{% endif %}</label>
+                <input type="text" id="year_or_designation" name="year_or_designation" value="{{ form_data.year_or_designation }}" placeholder="{% if is_superuser_portal or is_club_admin %}e.g. Club Head / Coordinator{% else %}e.g. 2nd Year{% endif %}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="bio">Short Bio</label>
+            <textarea id="bio" name="bio" class="textarea" rows="3" placeholder="Tell others a bit about yourself...">{{ form_data.bio }}</textarea>
+        </div>
+        <div class="action-group">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'profile' %}" class="btn btn-outline btn-link">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

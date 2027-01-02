@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Events - CU Club Connects{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Explore Events</h1>
+        <p>Stay updated on upcoming activities and register for open events.</p>
+    </div>
+    <div class="filters">
+        <input type="text" id="event-search" class="input" placeholder="Search events...">
+        <select id="club-filter" class="select">
+            <option value="all">All Clubs</option>
+            {% for club in clubs %}
+            <option value="{{ club.name|lower }}">{{ club.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</section>
+
+<div id="events-grid" class="card-grid">
+    {% for item in event_items %}
+    <article class="card event-card"
+             data-title="{{ item.event.title|lower }}"
+             data-club="{{ item.event.club.name|lower }}"
+             data-desc="{{ item.event.description|lower }}">
+        <div class="card-top">
+            <span class="badge">{{ item.event.club.name }}</span>
+            <span class="date-pill">{{ item.event.date|date:"M d, Y" }}</span>
+        </div>
+        <h2 class="card-title">{{ item.event.title }}</h2>
+        <p class="card-desc">{{ item.event.description }}</p>
+        <div class="card-meta">
+            <div><strong>Time:</strong> {{ item.event.time|time:"g:i A" }}</div>
+            <div><strong>Venue:</strong> {{ item.event.venue }}</div>
+            {% if item.event.registration_enabled %}
+            <div>
+                <strong>Registration:</strong>
+                {% if item.event.max_seats %}
+                    {{ item.registration_count }} / {{ item.event.max_seats }} registered
+                {% else %}
+                    {{ item.registration_count }} registered
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% if item.event.registration_enabled %}
+            <div class="card-actions">
+                {% if item.is_registered %}
+                    <a href="{% url 'event_register' item.event.id %}" class="btn btn-block btn-link status-approved text-center">
+                        Registered (View Details)
+                    </a>
+                {% elif item.can_register %}
+                    <a href="{% url 'event_register' item.event.id %}" class="btn btn-primary btn-block btn-link text-center">
+                        Register to Attend
+                    </a>
+                {% elif item.deadline_passed %}
+                    <a href="{% url 'event_register' item.event.id %}" class="btn btn-block btn-link status-rejected text-center">
+                        Deadline Passed
+                    </a>
+                {% elif item.is_full %}
+                    <a href="{% url 'event_register' item.event.id %}" class="btn btn-block btn-link status-pending text-center">
+                        Seats Full
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </article>
+    {% empty %}
+    <p class="empty-msg">No upcoming events right now.</p>
+    {% endfor %}
+</div>
+
+<p id="events-empty" class="empty-msg hidden">No events match your search.</p>
+{% endblock %}
